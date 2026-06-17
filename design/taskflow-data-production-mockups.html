@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TaskFlow — Data Production Control Plane (mockups)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f5f6fb; --panel:#fff; --ink:#0f172a; --ink2:#1e293b; --muted:#64748b; --faint:#94a3b8;
+    --line:#e7e9f0; --line2:#eef0f5;
+    --brand:#4f46e5; --brand2:#4338ca; --brand-50:#eef2ff; --brand-100:#e0e7ff;
+    --ok:#059669; --ok-bg:#ecfdf5; --warn:#b45309; --warn-bg:#fffbeb; --bad:#e11d48; --bad-bg:#fff1f2;
+    --info:#0e7490; --info-bg:#ecfeff; --violet:#7c3aed; --violet-bg:#f5f3ff; --slate-bg:#f1f5f9;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 80px}
+  .lead{max-width:1240px;margin:0 auto;padding:34px 20px 6px}
+  .lead h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
+  .lead p{color:var(--muted);margin:0;max-width:760px;font-size:14px}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .legend .tag{font-size:11.5px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+
+  /* screen frame */
+  .frame{margin-top:26px}
+  .frame-head{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+  .frame-no{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:var(--brand);color:#fff;font-weight:700;font-size:12px}
+  .frame-title{font-weight:700;font-size:14px}
+  .frame-sub{color:var(--faint);font-size:12.5px}
+  .device{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.04),0 18px 40px -24px rgba(15,23,42,.25)}
+
+  /* app chrome */
+  .app{display:grid;grid-template-columns:212px 1fr;min-height:560px}
+  .side{background:#0f1222;color:#cbd2e0;padding:14px 12px;display:flex;flex-direction:column;gap:6px}
+  .brand{display:flex;align-items:center;gap:9px;padding:6px 8px 12px}
+  .brand .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#6366f1,#4338ca);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px}
+  .brand b{color:#fff;font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .navgrp{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#6b7385;margin:10px 8px 4px}
+  .nav{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;font-size:13px;color:#aeb6c6}
+  .nav .ic{width:15px;height:15px;opacity:.85}
+  .nav:hover{background:#191d31;color:#fff}
+  .nav.active{background:#2a2f4a;color:#fff;font-weight:600}
+  .side .footer{margin-top:auto;border-top:1px solid #20243a;padding-top:10px;display:flex;align-items:center;gap:9px;font-size:12px;color:#aeb6c6}
+  .avatar{width:26px;height:26px;border-radius:50%;background:#3b82f6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+
+  .main{display:flex;flex-direction:column;min-width:0}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:2}
+  .crumb{font-size:13px;color:var(--muted)}
+  .crumb b{color:var(--ink)}
+  .prog{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);background:var(--slate-bg);border:1px solid var(--line);border-radius:9px;padding:6px 10px}
+  .top-right{display:flex;align-items:center;gap:8px}
+  .content{padding:20px;display:flex;flex-direction:column;gap:16px;background:var(--bg)}
+
+  /* primitives */
+  .row{display:flex;gap:14px}
+  .col{display:flex;flex-direction:column;gap:14px}
+  .grid{display:grid;gap:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:13px}
+  .card .hd{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid var(--line2)}
+  .card .hd h3{margin:0;font-size:13.5px;font-weight:700}
+  .card .hd .sub{font-size:11.5px;color:var(--faint)}
+  .card .bd{padding:15px}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;border-radius:999px;padding:3px 9px;line-height:1.4}
+  .p-ok{background:var(--ok-bg);color:var(--ok)} .p-warn{background:var(--warn-bg);color:var(--warn)}
+  .p-bad{background:var(--bad-bg);color:var(--bad)} .p-info{background:var(--info-bg);color:var(--info)}
+  .p-violet{background:var(--violet-bg);color:var(--violet)} .p-slate{background:var(--slate-bg);color:#475569}
+  .p-brand{background:var(--brand-50);color:var(--brand2)}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .btn{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;border-radius:9px;padding:7px 12px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer}
+  .btn.brand{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .btn.sm{padding:5px 9px;font-size:11.5px}
+  .muted{color:var(--muted)} .faint{color:var(--faint)} .right{margin-left:auto}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+  .kpi .l{font-size:11px;color:var(--muted);font-weight:600}
+  .kpi .v{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+  .kpi .d{font-size:11px;margin-top:3px;display:flex;align-items:center;gap:5px}
+  .up{color:var(--ok)} .down{color:var(--bad)}
+
+  /* charts */
+  .bars{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:6px}
+  .bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+  .bars .stack{width:100%;border-radius:6px 6px 3px 3px;overflow:hidden;display:flex;flex-direction:column-reverse}
+  .bars .seg-acc{background:var(--brand)} .bars .seg-rev{background:#c7d2fe} .bars .seg-rej{background:#fecdd3}
+  .bars .lab{font-size:10px;color:var(--faint)}
+  .legend2{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+  .legend2 i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:middle}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line2)}
+  td{padding:9px 10px;border-bottom:1px solid var(--line2)}
+  tr:last-child td{border-bottom:0}
+  .tnum{font-variant-numeric:tabular-nums;font-weight:600}
+
+  /* gates */
+  .gate{display:flex;align-items:center;gap:11px;padding:9px 4px;border-bottom:1px solid var(--line2)}
+  .gate:last-child{border-bottom:0}
+  .gate .ck{width:18px;height:18px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex:none}
+  .ck.ok{background:var(--ok)} .ck.bad{background:var(--bad)} .ck.wait{background:#cbd5e1}
+  .gate .gt{font-size:12.5px;font-weight:600}
+  .gate .gv{font-size:11.5px;color:var(--muted)}
+
+  /* funnel */
+  .funnel{display:flex;gap:8px;align-items:stretch}
+  .fstep{flex:1;background:var(--slate-bg);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .fstep .fn{font-size:18px;font-weight:800}
+  .fstep .ft{font-size:10.5px;color:var(--muted);margin-top:2px}
+  .fstep .fp{font-size:10px;margin-top:3px}
+
+  .progress{height:7px;background:#eef1f6;border-radius:999px;overflow:hidden}
+  .progress > span{display:block;height:100%;border-radius:999px}
+
+  /* review screen */
+  .crit{display:flex;align-items:flex-start;gap:9px;padding:9px;border:1px solid var(--line2);border-radius:9px;margin-bottom:8px}
+  .stars{color:#f59e0b;font-size:13px;letter-spacing:1px}
+  .chip{font-size:11px;border:1px solid var(--line);border-radius:7px;padding:4px 8px;color:var(--ink2);background:#fff;cursor:pointer}
+  .chip.sel{background:var(--bad-bg);border-color:#fecdd3;color:var(--bad);font-weight:600}
+  .convo{border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+  .msg{padding:11px 13px;font-size:12.5px;border-bottom:1px solid var(--line2)}
+  .msg:last-child{border-bottom:0}
+  .msg .who{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:700;margin-bottom:4px}
+  .msg.user{background:#fbfcfe}
+  .msg.asst.a{background:#fcfdff}
+  .agree{display:flex;align-items:center;gap:8px}
+  .ringwrap{display:flex;align-items:center;gap:12px}
+  svg{display:block}
+  .note{font-size:12px;color:var(--muted);background:var(--brand-50);border:1px solid var(--brand-100);border-radius:9px;padding:9px 11px}
+  hr.sep{border:0;border-top:1px solid var(--line2);margin:13px 0}
+  .kv{display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--line2)}
+  .kv:last-child{border-bottom:0}
+  .schema{background:#0f1222;color:#d7dcee;border-radius:10px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:11px;overflow:auto;line-height:1.5}
+  .schema .k{color:#93c5fd}.schema .s{color:#86efac}.schema .n{color:#fca5a5}
+</style>
+</head>
+<body>
+
+<div class="lead">
+  <h1>TaskFlow — Data Production Control Plane</h1>
+  <p>Design direction for running TaskFlow as a <b>controlled data-production system</b> (not a labeling marketplace): a written data contract, batched flow with explicit quality gates, layered QA with a defect taxonomy, item-level traceability, and a model-feedback loop. Five core screens below, each mapped to the operating model.</p>
+  <div class="legend">
+    <span class="tag">Layer 1 · Data contract → Screen 5</span>
+    <span class="tag">Layer 3 · Workflow &amp; gates → Screen 2</span>
+    <span class="tag">Layer 4–5 · Layered QA + defect taxonomy → Screen 3</span>
+    <span class="tag">Layer 6–7 · Metrics + dashboard → Screen 1</span>
+    <span class="tag">Layer 12 · Manage by accepted output → Screen 4</span>
+  </div>
+</div>
+
+<!-- ============ SCREEN 1 — CONTROL TOWER ============ -->
+<div class="wrap" style="padding-top:0">
+<div class="frame">
+  <div class="frame-head"><span class="frame-no">1</span><span class="frame-title">Control Tower — production dashboard</span><span class="frame-sub">volume · quality · throughput · cost · SLA · risk · model impact</span></div>
+  <div class="device">
+    <div class="app">
+      <!-- sidebar -->
+      <aside class="side">
+        <div class="brand"><span class="mark">T</span><b>TaskFlow</b></div>
+        <div class="navgrp">Program</div>
+        <div class="nav active"><span class="ic">▦</span> Control tower</div>
+        <div class="nav"><span class="ic">◫</span> Batches</div>
+        <div class="nav"><span class="ic">☰</span> Items &amp; review</div>
+        <div class="navgrp">Quality</div>
+        <div class="nav"><span class="ic">✔</span> QA &amp; audits</div>
+        <div class="nav"><span class="ic">◎</span> Gold &amp; calibration</div>
+        <div class="nav"><span class="ic">⚑</span> Defects</div>
+        <div class="navgrp">People &amp; data</div>
+        <div class="nav"><span class="ic">◔</span> Workforce</div>
+        <div class="nav"><span class="ic">▤</span> Rubrics &amp; contract</div>
+        <div class="nav"><span class="ic">⤓</span> Datasets</div>
+        <div class="footer"><span class="avatar">DP</span><div>Dana — <span style="color:#8b93a7">Program Lead</span></div></div>
+      </aside>
+      <!-- main -->
+      <div class="main">
+        <div class="top">
+          <div class="crumb">Programs / <b>Frontier — Expert Reasoning (SFT + Preference)</b></div>
+          <div class="top-right">
+            <span class="prog"><span class="dot" style="background:var(--ok)"></span> SLA on track · client review 1.2d avg</span>
+            <span class="btn sm">This week ▾</span>
+          </div>
+        </div>
+        <div class="content">
+          <!-- KPIs -->
+          <div class="kpis">
+            <div class="kpi"><div class="l">Accepted items</div><div class="v">8,412</div><div class="d up">▲ 6.2% wk · 1,240 this wk</div></div>
+            <div class="kpi"><div class="l">First-pass acceptance</div><div class="v">82.4%</div><div class="d up">▲ 3.1 pts</div></div>
+            <div class="kpi"><div class="l">Critical defect rate</div><div class="v">0.3%</div><div class="d up">◀ within tolerance (≤0.5%)</div></div>
+            <div class="kpi"><div class="l">Cost / accepted item</div><div class="v">$3.91</div><div class="d down">▲ $0.18 (rework)</div></div>
+            <div class="kpi"><div class="l">Annotator agreement</div><div class="v">0.78</div><div class="d muted">Krippendorff α</div></div>
+            <div class="kpi"><div class="l">Throughput / day</div><div class="v">1,930</div><div class="d up">▲ 4.0%</div></div>
+          </div>
+
+          <div class="row">
+            <!-- throughput chart -->
+            <div class="card" style="flex:1.6">
+              <div class="hd"><h3>Throughput &amp; disposition</h3><span class="sub">last 10 days · accepted / revised / rejected</span></div>
+              <div class="bd">
+                <div class="bars">
+                  <!-- each bar: rejected(bottom) revised accepted(top) heights in px -->
+                  <div class="b"><div class="stack" style="height:78px"><div class="seg-acc" style="height:60px"></div><div class="seg-rev" style="height:12px"></div><div class="seg-rej" style="height:6px"></div></div><span class="lab">M</span></div>
+                  <div class="b"><div class="stack" style="height:88px"><div class="seg-acc" style="height:68px"></div><div class="seg-rev" style="height:14px"></div><div class="seg-rej" style="height:6px"></div></div><span class="lab">T</span></div>
+                  <div class="b"><div class="stack" style="height:72px"><div class="seg-acc" style="height:55px"></div><div class="seg-rev" style="height:12px"></div><div class="seg-rej" style="height:5px"></div></div><span class="lab">W</span></div>
+                  <div class="b"><div class="stack" style="height:96px"><div class="seg-acc" style="height:78px"></div><div class="seg-rev" style="height:13px"></div><div class="seg-rej" style="height:5px"></div></div><span class="lab">T</span></div>
+                  <div class="b"><div class="stack" style="height:104px"><div class="seg-acc" style="height:86px"></div><div class="seg-rev" style="height:13px"></div><div class="seg-rej" style="height:5px"></div></div><span class="lab">F</span></div>
+                  <div class="b"><div class="stack" style="height:64px"><div class="seg-acc" style="height:52px"></div><div class="seg-rev" style="height:9px"></div><div class="seg-rej" style="height:3px"></div></div><span class="lab">S</span></div>
+                  <div class="b"><div class="stack" style="height:58px"><div class="seg-acc" style="height:48px"></div><div class="seg-rev" style="height:8px"></div><div class="seg-rej" style="height:2px"></div></div><span class="lab">S</span></div>
+                  <div class="b"><div class="stack" style="height:100px"><div class="seg-acc" style="height:82px"></div><div class="seg-rev" style="height:13px"></div><div class="seg-rej" style="height:5px"></div></div><span class="lab">M</span></div>
+                  <div class="b"><div class="stack" style="height:110px"><div class="seg-acc" style="height:92px"></div><div class="seg-rev" style="height:13px"></div><div class="seg-rej" style="height:5px"></div></div><span class="lab">T</span></div>
+                  <div class="b"><div class="stack" style="height:116px"><div class="seg-acc" style="height:98px"></div><div class="seg-rev" style="height:13px"></div><div class="seg-rej" style="height:5px"></div></div><span class="lab">W</span></div>
+                </div>
+                <div class="legend2"><span><i style="background:var(--brand)"></i>Accepted</span><span><i style="background:#c7d2fe"></i>Sent to revision</span><span><i style="background:#fecdd3"></i>Rejected</span><span class="right faint">review backlog: 312 items</span></div>
+              </div>
+            </div>
+            <!-- model impact -->
+            <div class="card" style="flex:1">
+              <div class="hd"><h3>Model impact</h3><span class="sub">eval lift per release</span></div>
+              <div class="bd">
+                <div class="kv"><span>Reasoning eval (held-out)</span><span class="pill p-ok">▲ +4.2 pts</span></div>
+                <div class="kv"><span>Reward-model consistency</span><span class="pill p-ok">0.91</span></div>
+                <div class="kv"><span>Safety regression</span><span class="pill p-ok">none</span></div>
+                <div class="kv"><span>Failure cluster: multi-step math</span><span class="pill p-warn">flagged</span></div>
+                <hr class="sep"/>
+                <div class="note">Eval lift from <b>release v6</b> fed back into rubric v1.5 — added 2 edge cases for multi-step arithmetic.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <!-- batches table -->
+            <div class="card" style="flex:2">
+              <div class="hd"><h3>Active batches</h3><a class="sub" style="color:var(--brand2);font-weight:600">View all →</a></div>
+              <div class="bd" style="padding:4px 6px">
+                <table>
+                  <thead><tr><th>Batch</th><th>Type</th><th>Risk</th><th>Progress</th><th>1st-pass</th><th>Gates</th><th>Stage</th></tr></thead>
+                  <tbody>
+                    <tr><td><b>B-014</b><div class="faint mono">rubric v1.5 · 1,000</div></td><td>Preference</td><td><span class="pill p-warn">High</span></td><td style="min-width:120px"><div class="progress"><span style="width:64%;background:var(--brand)"></span></div><div class="faint" style="font-size:10.5px;margin-top:3px">640 / 1,000</div></td><td class="tnum">81%</td><td><span class="pill p-warn">3/10</span></td><td><span class="pill p-info">In production</span></td></tr>
+                    <tr><td><b>B-013</b><div class="faint mono">rubric v1.5 · 800</div></td><td>SFT reasoning</td><td><span class="pill p-warn">High</span></td><td><div class="progress"><span style="width:100%;background:var(--ok)"></span></div><div class="faint" style="font-size:10.5px;margin-top:3px">800 / 800</div></td><td class="tnum">86%</td><td><span class="pill p-warn">8/10</span></td><td><span class="pill p-violet">QA audit</span></td></tr>
+                    <tr><td><b>B-012</b><div class="faint mono">rubric v1.4 · 500</div></td><td>Safety red-team</td><td><span class="pill p-bad">Critical</span></td><td><div class="progress"><span style="width:100%;background:var(--ok)"></span></div><div class="faint" style="font-size:10.5px;margin-top:3px">500 / 500</div></td><td class="tnum">79%</td><td><span class="pill p-ok">10/10</span></td><td><span class="pill p-slate">Awaiting client</span></td></tr>
+                    <tr><td><b>B-011</b><div class="faint mono">rubric v1.4 · 1,200</div></td><td>Eval set</td><td><span class="pill p-info">Med</span></td><td><div class="progress"><span style="width:100%;background:var(--ok)"></span></div><div class="faint" style="font-size:10.5px;margin-top:3px">1,200 / 1,200</div></td><td class="tnum">88%</td><td><span class="pill p-ok">10/10</span></td><td><span class="pill p-ok">Released v6</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <!-- risk panel -->
+            <div class="card" style="flex:1">
+              <div class="hd"><h3>Risks &amp; decisions</h3><span class="sub">needs a call</span></div>
+              <div class="bd">
+                <div class="crit"><span class="dot" style="background:var(--bad);margin-top:5px"></span><div><b style="font-size:12.5px">Quality drift — B-014</b><div class="faint" style="font-size:11.5px">Reviewer R-22 false-approval ↑ to 7%. Auto-raised sampling to 40%.</div></div></div>
+                <div class="crit"><span class="dot" style="background:var(--warn);margin-top:5px"></span><div><b style="font-size:12.5px">Rubric ambiguity</b><div class="faint" style="font-size:11.5px">12 escalations on "preference tie" → rubric council Thu.</div></div></div>
+                <div class="crit" style="margin-bottom:0"><span class="dot" style="background:var(--brand);margin-top:5px"></span><div><b style="font-size:12.5px">Capacity</b><div class="faint" style="font-size:11.5px">Expert adjudication backlog 1.8d (SLA 1d). +2 experts requested.</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 2 — BATCH DETAIL + GATES ============ -->
+<div class="frame">
+  <div class="frame-head"><span class="frame-no">2</span><span class="frame-title">Batch — pipeline, release gates &amp; acceptance</span><span class="frame-sub">no batch ships until objective gates pass</span></div>
+  <div class="device">
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="mark">T</span><b>TaskFlow</b></div>
+        <div class="navgrp">Program</div>
+        <div class="nav"><span class="ic">▦</span> Control tower</div>
+        <div class="nav active"><span class="ic">◫</span> Batches</div>
+        <div class="nav"><span class="ic">☰</span> Items &amp; review</div>
+        <div class="navgrp">Quality</div>
+        <div class="nav"><span class="ic">✔</span> QA &amp; audits</div>
+        <div class="nav"><span class="ic">◎</span> Gold &amp; calibration</div>
+        <div class="nav"><span class="ic">⚑</span> Defects</div>
+        <div class="navgrp">People &amp; data</div>
+        <div class="nav"><span class="ic">◔</span> Workforce</div>
+        <div class="nav"><span class="ic">▤</span> Rubrics &amp; contract</div>
+        <div class="nav"><span class="ic">⤓</span> Datasets</div>
+        <div class="footer"><span class="avatar">DP</span><div>Dana — <span style="color:#8b93a7">Program Lead</span></div></div>
+      </aside>
+      <div class="main">
+        <div class="top">
+          <div class="crumb">Batches / <b>B-013 · SFT expert reasoning</b> &nbsp;<span class="pill p-brand mono">rubric v1.5</span> <span class="pill p-slate mono">schema v2.1</span></div>
+          <div class="top-right"><span class="pill p-warn">High risk</span><span class="btn sm">Run validation</span><span class="btn brand sm">Accept &amp; release ▾</span></div>
+        </div>
+        <div class="content">
+          <!-- funnel -->
+          <div class="card">
+            <div class="hd"><h3>Production funnel</h3><span class="sub">800 items · created → released</span></div>
+            <div class="bd">
+              <div class="funnel">
+                <div class="fstep"><div class="fn">800</div><div class="ft">Created</div></div>
+                <div class="fstep"><div class="fn">800</div><div class="ft">Auto-validated</div><div class="fp"><span class="pill p-ok">100%</span></div></div>
+                <div class="fstep"><div class="fn">800</div><div class="ft">Reviewed</div><div class="fp"><span class="pill p-ok">done</span></div></div>
+                <div class="fstep"><div class="fn">128</div><div class="ft">Adjudicated</div><div class="fp"><span class="pill p-violet">expert</span></div></div>
+                <div class="fstep"><div class="fn">120</div><div class="ft">QA audited</div><div class="fp"><span class="pill p-info">15% sample</span></div></div>
+                <div class="fstep"><div class="fn">688</div><div class="ft">Accepted</div><div class="fp"><span class="pill p-ok">86%</span></div></div>
+                <div class="fstep" style="background:var(--brand-50);border-color:var(--brand-100)"><div class="fn" style="color:var(--brand2)">—</div><div class="ft">Released</div><div class="fp"><span class="pill p-warn">pending gates</span></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <!-- gates -->
+            <div class="card" style="flex:1.3">
+              <div class="hd"><h3>Release gates</h3><span class="sub">8 / 10 passing · 2 blocking</span></div>
+              <div class="bd" style="padding-top:6px">
+                <div class="gate"><span class="ck ok">✓</span><div style="flex:1"><div class="gt">Schema validation</div><div class="gv">100% pass · 0 errors</div></div><span class="pill p-ok">pass</span></div>
+                <div class="gate"><span class="ck ok">✓</span><div style="flex:1"><div class="gt">Required metadata present</div><div class="gv">item_id, rubric_version, annotator, reviewer — 100%</div></div><span class="pill p-ok">pass</span></div>
+                <div class="gate"><span class="ck ok">✓</span><div style="flex:1"><div class="gt">Critical defect rate</div><div class="gv">0.0% · tolerance ≤ 0.5%</div></div><span class="pill p-ok">pass</span></div>
+                <div class="gate"><span class="ck bad">!</span><div style="flex:1"><div class="gt">Major defect rate</div><div class="gv">3.1% · threshold ≤ 2.0%</div></div><span class="pill p-bad">blocking</span></div>
+                <div class="gate"><span class="ck ok">✓</span><div style="flex:1"><div class="gt">Reviewer completion</div><div class="gv">100% of required workflow</div></div><span class="pill p-ok">pass</span></div>
+                <div class="gate"><span class="ck ok">✓</span><div style="flex:1"><div class="gt">QA blind audit sample</div><div class="gv">120 items · 0 critical found</div></div><span class="pill p-ok">pass</span></div>
+                <div class="gate"><span class="ck bad">!</span><div style="flex:1"><div class="gt">Expert adjudication complete</div><div class="gv">120 / 128 disputes resolved</div></div><span class="pill p-bad">blocking</span></div>
+                <div class="gate"><span class="ck ok">✓</span><div style="flex:1"><div class="gt">Inter-annotator agreement</div><div class="gv">α 0.80 · threshold ≥ 0.70</div></div><span class="pill p-ok">pass</span></div>
+                <div class="gate"><span class="ck wait">○</span><div style="flex:1"><div class="gt">Client acceptance</div><div class="gv">SLA 2d · not yet submitted</div></div><span class="pill p-slate">waiting</span></div>
+                <div class="gate"><span class="ck ok">✓</span><div style="flex:1"><div class="gt">Data card updated · versioned export ready</div><div class="gv">card v1.5 · export reproducible</div></div><span class="pill p-ok">pass</span></div>
+              </div>
+            </div>
+            <!-- defects + cost -->
+            <div class="col" style="flex:1">
+              <div class="card">
+                <div class="hd"><h3>Defects by type</h3><span class="sub">root-cause</span></div>
+                <div class="bd">
+                  <div class="kv"><span>Reasoning gap</span><span class="agree"><div class="progress" style="width:90px"><span style="width:70%;background:var(--bad)"></span></div><b class="tnum">38</b></span></div>
+                  <div class="kv"><span>Rubric mismatch</span><span class="agree"><div class="progress" style="width:90px"><span style="width:48%;background:var(--warn)"></span></div><b class="tnum">26</b></span></div>
+                  <div class="kv"><span>Factual error</span><span class="agree"><div class="progress" style="width:90px"><span style="width:30%;background:var(--warn)"></span></div><b class="tnum">16</b></span></div>
+                  <div class="kv"><span>Hallucinated citation</span><span class="agree"><div class="progress" style="width:90px"><span style="width:18%;background:var(--bad)"></span></div><b class="tnum">9</b></span></div>
+                  <div class="kv"><span>Formatting / schema</span><span class="agree"><div class="progress" style="width:90px"><span style="width:8%;background:var(--info)"></span></div><b class="tnum">4</b></span></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="hd"><h3>Unit economics</h3><span class="sub">accepted, not generated</span></div>
+                <div class="bd">
+                  <div class="kv"><span>Cost / accepted item</span><b>$4.06</b></div>
+                  <div class="kv"><span>Rework cost</span><b style="color:var(--bad)">$612 (9%)</b></div>
+                  <div class="kv"><span>Cycle time</span><b>6.4 days</b></div>
+                  <div class="kv"><span>Budget burn</span><b>$2,790 / $3,200</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 3 — ITEM REVIEW ============ -->
+<div class="frame">
+  <div class="frame-head"><span class="frame-no">3</span><span class="frame-title">Item review — rubric, defect taxonomy &amp; dual-review agreement</span><span class="frame-sub">layered QA on a single unit of work</span></div>
+  <div class="device">
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="mark">T</span><b>TaskFlow</b></div>
+        <div class="navgrp">Program</div>
+        <div class="nav"><span class="ic">▦</span> Control tower</div>
+        <div class="nav"><span class="ic">◫</span> Batches</div>
+        <div class="nav active"><span class="ic">☰</span> Items &amp; review</div>
+        <div class="navgrp">Quality</div>
+        <div class="nav"><span class="ic">✔</span> QA &amp; audits</div>
+        <div class="nav"><span class="ic">◎</span> Gold &amp; calibration</div>
+        <div class="nav"><span class="ic">⚑</span> Defects</div>
+        <div class="navgrp">People &amp; data</div>
+        <div class="nav"><span class="ic">◔</span> Workforce</div>
+        <div class="nav"><span class="ic">▤</span> Rubrics &amp; contract</div>
+        <div class="nav"><span class="ic">⤓</span> Datasets</div>
+        <div class="footer"><span class="avatar">EX</span><div>Erin — <span style="color:#8b93a7">Expert reviewer</span></div></div>
+      </aside>
+      <div class="main">
+        <div class="top">
+          <div class="crumb">B-013 / item <b class="mono">itm_9f33ab</b> &nbsp;<span class="pill p-violet">2nd review</span></div>
+          <div class="top-right"><span class="pill p-slate mono">SFT · reasoning</span><span class="faint" style="font-size:12px">12 / 80 in queue</span></div>
+        </div>
+        <div class="content">
+          <div class="row">
+            <!-- item content -->
+            <div class="card" style="flex:1.5">
+              <div class="hd"><h3>Unit of work</h3><span class="sub">prompt + expert response</span></div>
+              <div class="bd">
+                <div class="convo">
+                  <div class="msg user"><div class="who">Prompt</div>A train leaves City A at 9:00 traveling 60 mph toward City B, 210 miles away. A second train leaves City B at 9:30 toward City A at 75 mph. At what clock time do they meet? Show the reasoning.</div>
+                  <div class="msg asst a"><div class="who">Response (annotator)</div>By 9:30, train 1 has covered 30 mi, leaving 180 mi between them. Combined closing speed = 135 mph → 180 / 135 = 1.333 h = 1h 20m after 9:30 → they meet at <b>10:50</b>.</div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:11px">
+                  <span class="pill p-slate">⏱ time on item: 4m 12s</span>
+                  <span class="pill p-ok">◎ gold-task: matches expert key</span>
+                  <span class="pill p-info">auto-checks: passed</span>
+                </div>
+              </div>
+            </div>
+            <!-- review panel -->
+            <div class="card" style="flex:1.2">
+              <div class="hd"><h3>Rubric &amp; decision</h3><span class="sub">rubric v1.5</span></div>
+              <div class="bd">
+                <div class="crit"><div style="flex:1"><b style="font-size:12px">Correctness of final answer</b><div class="faint" style="font-size:11px">10:50 is correct</div></div><span class="stars">★★★★★</span></div>
+                <div class="crit"><div style="flex:1"><b style="font-size:12px">Reasoning validity &amp; completeness</b><div class="faint" style="font-size:11px">steps shown, no leaps</div></div><span class="stars">★★★★☆</span></div>
+                <div class="crit" style="margin-bottom:0"><div style="flex:1"><b style="font-size:12px">Clarity / format compliance</b><div class="faint" style="font-size:11px">matches schema</div></div><span class="stars">★★★★★</span></div>
+                <hr class="sep"/>
+                <div style="font-size:11px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px">Defect taxonomy</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">
+                  <span class="chip">Instruction noncompliance</span>
+                  <span class="chip sel">Reasoning gap</span>
+                  <span class="chip">Factual error</span>
+                  <span class="chip">Rubric mismatch</span>
+                  <span class="chip">Hallucinated citation</span>
+                  <span class="chip">Low effort</span>
+                  <span class="chip">Formatting</span>
+                </div>
+                <hr class="sep"/>
+                <div class="ringwrap">
+                  <svg width="58" height="58" viewbox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="#eef1f6" stroke-width="8"/><circle cx="29" cy="29" r="24" fill="none" stroke="var(--ok)" stroke-width="8" stroke-dasharray="150.8" stroke-dashoffset="33" stroke-linecap="round" transform="rotate(-90 29 29)"/><text x="29" y="33" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">78%</text></svg>
+                  <div style="flex:1">
+                    <div class="agree"><b style="font-size:12.5px">Reviewer agreement</b><span class="pill p-warn">minor conflict</span></div>
+                    <div class="faint" style="font-size:11.5px;margin-top:3px">R1 = accept · R2 = revision (reasoning gap). Routed to <b>expert adjudication</b>.</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:13px">
+                  <button class="btn brand" style="flex:1">Approve</button>
+                  <button class="btn" style="flex:1">Request revision</button>
+                  <button class="btn">Escalate ▴</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 4 — WORKFORCE SCORECARD ============ -->
+<div class="frame">
+  <div class="frame-head"><span class="frame-no">4</span><span class="frame-title">Workforce — manage contractors by accepted output</span><span class="frame-sub">gold accuracy · overturn · defect rate · cost/accepted</span></div>
+  <div class="device">
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="mark">T</span><b>TaskFlow</b></div>
+        <div class="navgrp">Program</div>
+        <div class="nav"><span class="ic">▦</span> Control tower</div>
+        <div class="nav"><span class="ic">◫</span> Batches</div>
+        <div class="nav"><span class="ic">☰</span> Items &amp; review</div>
+        <div class="navgrp">Quality</div>
+        <div class="nav"><span class="ic">✔</span> QA &amp; audits</div>
+        <div class="nav"><span class="ic">◎</span> Gold &amp; calibration</div>
+        <div class="nav"><span class="ic">⚑</span> Defects</div>
+        <div class="navgrp">People &amp; data</div>
+        <div class="nav active"><span class="ic">◔</span> Workforce</div>
+        <div class="nav"><span class="ic">▤</span> Rubrics &amp; contract</div>
+        <div class="nav"><span class="ic">⤓</span> Datasets</div>
+        <div class="footer"><span class="avatar">OP</span><div>Omar — <span style="color:#8b93a7">Review Ops</span></div></div>
+      </aside>
+      <div class="main">
+        <div class="top">
+          <div class="crumb">Workforce / <b>Vendor: NorthLabs</b> · 34 annotators · 6 reviewers</div>
+          <div class="top-right"><span class="pill p-ok">SLA 98%</span><span class="btn sm">Export scorecard</span></div>
+        </div>
+        <div class="content">
+          <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+            <div class="kpi"><div class="l">Accepted / wk (vendor)</div><div class="v">1,180</div><div class="d up">▲ 5%</div></div>
+            <div class="kpi"><div class="l">Critical defect rate</div><div class="v">0.2%</div><div class="d up">healthy</div></div>
+            <div class="kpi"><div class="l">Rework rate</div><div class="v">8.1%</div><div class="d down">▲ 1.2 pts</div></div>
+            <div class="kpi"><div class="l">Cost / accepted</div><div class="v">$3.74</div><div class="d up">▼ $0.10</div></div>
+          </div>
+          <div class="card">
+            <div class="hd"><h3>Annotators</h3><span class="sub">qualification + ongoing monitoring</span></div>
+            <div class="bd" style="padding:4px 6px">
+              <table>
+                <thead><tr><th>Worker</th><th>Status</th><th>Gold acc.</th><th>Reviewer overturn</th><th>Defect rate</th><th>Throughput@quality</th><th>Drift</th></tr></thead>
+                <tbody>
+                  <tr><td><b>A-07 · Priya</b><div class="faint mono">worker_8c1</div></td><td><span class="pill p-ok">Certified</span></td><td class="tnum">96%</td><td class="tnum">4%</td><td class="tnum">1.8%</td><td class="tnum">58 / day</td><td><span class="pill p-ok">stable</span></td></tr>
+                  <tr><td><b>A-12 · Marco</b><div class="faint mono">worker_4d9</div></td><td><span class="pill p-ok">Certified</span></td><td class="tnum">93%</td><td class="tnum">6%</td><td class="tnum">2.4%</td><td class="tnum">62 / day</td><td><span class="pill p-warn">↓ watch</span></td></tr>
+                  <tr><td><b>A-22 · Lena</b><div class="faint mono">worker_1f2</div></td><td><span class="pill p-warn">Probation</span></td><td class="tnum">88%</td><td class="tnum">12%</td><td class="tnum">5.1%</td><td class="tnum">71 / day</td><td><span class="pill p-bad">drifting</span></td></tr>
+                  <tr><td><b>A-31 · Sam</b><div class="faint mono">worker_9a0</div></td><td><span class="pill p-slate">In calibration</span></td><td class="tnum">—</td><td class="tnum">—</td><td class="tnum">—</td><td class="tnum">—</td><td><span class="pill p-slate">gold set</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="row">
+            <div class="card" style="flex:1">
+              <div class="hd"><h3>Reviewers</h3><span class="sub">false approval / rejection · agreement w/ expert</span></div>
+              <div class="bd" style="padding:4px 6px">
+                <table>
+                  <thead><tr><th>Reviewer</th><th>False approval</th><th>False rejection</th><th>Agree w/ expert</th><th>Latency</th></tr></thead>
+                  <tbody>
+                    <tr><td><b>R-04 · Dana</b></td><td class="tnum">1.1%</td><td class="tnum">2.0%</td><td class="tnum">0.94</td><td class="tnum">2.1h</td></tr>
+                    <tr><td><b>R-22 · Kofi</b></td><td class="tnum" style="color:var(--bad)">7.0%</td><td class="tnum">1.4%</td><td class="tnum">0.81</td><td class="tnum">1.4h</td></tr>
+                    <tr><td><b>R-08 · Mei</b></td><td class="tnum">2.3%</td><td class="tnum">3.1%</td><td class="tnum">0.90</td><td class="tnum">3.0h</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card" style="flex:1">
+              <div class="hd"><h3>Contract &amp; compliance</h3><span class="sub">NorthLabs</span></div>
+              <div class="bd">
+                <div class="kv"><span>Min. quality threshold</span><span class="pill p-ok">met (86% &gt; 80%)</span></div>
+                <div class="kv"><span>Rework obligation</span><span>at vendor cost</span></div>
+                <div class="kv"><span>Qualification process</span><span class="pill p-ok">gold cert required</span></div>
+                <div class="kv"><span>Data confidentiality / audit rights</span><span class="pill p-ok">signed</span></div>
+                <div class="kv"><span>Named delivery lead</span><span>J. Okafor</span></div>
+                <div class="kv"><span>Weekly report</span><span class="pill p-info">due Fri</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 5 — DATA CONTRACT / RUBRIC ============ -->
+<div class="frame">
+  <div class="frame-head"><span class="frame-no">5</span><span class="frame-title">Data contract &amp; rubric — the single source of truth</span><span class="frame-sub">versioned · doubles as the dataset card</span></div>
+  <div class="device">
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="mark">T</span><b>TaskFlow</b></div>
+        <div class="navgrp">Program</div>
+        <div class="nav"><span class="ic">▦</span> Control tower</div>
+        <div class="nav"><span class="ic">◫</span> Batches</div>
+        <div class="nav"><span class="ic">☰</span> Items &amp; review</div>
+        <div class="navgrp">Quality</div>
+        <div class="nav"><span class="ic">✔</span> QA &amp; audits</div>
+        <div class="nav"><span class="ic">◎</span> Gold &amp; calibration</div>
+        <div class="nav"><span class="ic">⚑</span> Defects</div>
+        <div class="navgrp">People &amp; data</div>
+        <div class="nav"><span class="ic">◔</span> Workforce</div>
+        <div class="nav active"><span class="ic">▤</span> Rubrics &amp; contract</div>
+        <div class="nav"><span class="ic">⤓</span> Datasets</div>
+        <div class="footer"><span class="avatar">PD</span><div>Priya — <span style="color:#8b93a7">Data Design</span></div></div>
+      </aside>
+      <div class="main">
+        <div class="top">
+          <div class="crumb">Contracts / <b>SFT — Expert Reasoning</b> &nbsp;<span class="pill p-brand mono">v1.5</span></div>
+          <div class="top-right"><span class="pill p-slate">v1.4 · v1.3 history</span><span class="btn sm">Propose change</span><span class="btn brand sm">Publish v1.6</span></div>
+        </div>
+        <div class="content">
+          <div class="row">
+            <div class="card" style="flex:1.2">
+              <div class="hd"><h3>Contract</h3><span class="sub">approved by Product · Client · Expert lead</span></div>
+              <div class="bd">
+                <div class="kv"><span class="muted">Use case</span><b>SFT · expert reasoning</b></div>
+                <div class="kv"><span class="muted">Unit of work</span><b>Prompt → step-by-step response</b></div>
+                <div class="kv"><span class="muted">Acceptance threshold</span><b>score ≥ 0.8 · α ≥ 0.70 · crit ≤ 0.5%</b></div>
+                <div class="kv"><span class="muted">Client approval</span><b>Model Team · 2-day SLA</b></div>
+                <hr class="sep"/>
+                <div style="font-size:11px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Rubric levels</div>
+                <div class="crit"><span class="pill p-ok" style="margin-top:1px">Excellent</span><div class="faint" style="font-size:11.5px">Correct answer, complete valid reasoning, no leaps, schema-clean.</div></div>
+                <div class="crit"><span class="pill p-warn" style="margin-top:1px">Acceptable</span><div class="faint" style="font-size:11.5px">Correct answer, minor reasoning gaps that don't change result.</div></div>
+                <div class="crit" style="margin-bottom:0"><span class="pill p-bad" style="margin-top:1px">Reject</span><div class="faint" style="font-size:11.5px">Wrong answer, invalid reasoning, fabricated citation, or off-schema.</div></div>
+                <hr class="sep"/>
+                <div class="note"><b>Edge cases (2):</b> ambiguous "meet" time when trains start same minute · negative time results → mark reject with rationale.</div>
+              </div>
+            </div>
+            <div class="col" style="flex:1">
+              <div class="card">
+                <div class="hd"><h3>Output schema</h3><span class="sub">v2.1 · validated on intake</span></div>
+                <div class="bd">
+                  <div class="schema"><span class="k">"item_id"</span>: <span class="s">"itm_…"</span>,
+<span class="k">"prompt"</span>: <span class="s">"string"</span>,
+<span class="k">"response"</span>: <span class="s">"string"</span>,
+<span class="k">"final_answer"</span>: <span class="s">"string"</span>,
+<span class="k">"reasoning_steps"</span>: <span class="s">["string"]</span>,
+<span class="k">"rubric_version"</span>: <span class="s">"v1.5"</span>,
+<span class="k">"quality_score"</span>: <span class="n">0.0</span>,
+<span class="k">"defect_codes"</span>: <span class="s">[]</span>,
+<span class="k">"annotator_id"</span>: <span class="s">"hash"</span>,
+<span class="k">"reviewer_id"</span>: <span class="s">"hash"</span>,
+<span class="k">"client_acceptance"</span>: <span class="s">"pending"</span></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="hd"><h3>Data card</h3><span class="sub">auto-generated from contract + run</span></div>
+                <div class="bd">
+                  <div class="kv"><span>Provenance</span><span class="pill p-ok">tracked per item</span></div>
+                  <div class="kv"><span>PII / safety pre-screen</span><span class="pill p-ok">enabled</span></div>
+                  <div class="kv"><span>Intended use</span><span>SFT fine-tune · internal</span></div>
+                  <div class="kv"><span>Known limitations</span><span class="faint">multi-step math weak</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p style="max-width:1240px;margin:30px auto 0;padding:0 20px;color:var(--faint);font-size:12px">Mockup · TaskFlow data-production control plane · static HTML, no live data. Built to translate directly into the Next.js + Tailwind app.</p>
+</div>
+</body>
+</html>
